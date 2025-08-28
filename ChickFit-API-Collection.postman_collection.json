@@ -1,0 +1,857 @@
+{
+	"info": {
+		"_postman_id": "chickfit-api-collection-2024",
+		"name": "ChickFit Backend API - Complete Collection",
+		"description": "Complete API collection for ChickFit Backend with all endpoints including new features:\n- Enhanced User Management\n- Prescription Request Flow\n- Real-time Consultation Chat\n- Complete Articles CRUD\n- Authentication & Authorization",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{authToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [""]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [""]
+			}
+		}
+	],
+	"item": [
+		{
+			"name": "🏥 Health Check",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": ["{{baseUrl}}"],
+							"path": ["health"]
+						},
+						"description": "Check if the API is running and healthy"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🔐 Authentication",
+			"item": [
+				{
+					"name": "Register Farmer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('authToken', response.data.token);",
+									"    pm.environment.set('userId', response.data.user.id);",
+									"    if (response.data.user.role === 'farmer') {",
+									"        pm.environment.set('farmerId', response.data.user.id);",
+									"    }",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Test Farmer\",\n    \"email\": \"farmer@test.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "register"]
+						},
+						"description": "Register new farmer (role automatically set to farmer)"
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('authToken', response.data.token);",
+									"    pm.environment.set('userId', response.data.user.id);",
+									"    ",
+									"    // Set role-specific IDs",
+									"    if (response.data.user.role === 'farmer') {",
+									"        pm.environment.set('farmerId', response.data.user.id);",
+									"    } else if (response.data.user.role === 'veterinarian') {",
+									"        pm.environment.set('veterinarianId', response.data.user.id);",
+									"    } else if (response.data.user.role === 'administrator') {",
+									"        pm.environment.set('adminId', response.data.user.id);",
+									"    }",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"farmer@test.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						},
+						"description": "Login with email and password"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "profile"]
+						},
+						"description": "Get current user profile"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Updated Name\",\n    \"specialization\": \"Poultry Diseases\",\n    \"is_available\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "profile"]
+						},
+						"description": "Update user profile"
+					},
+					"response": []
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"currentPassword\": \"password123\",\n    \"newPassword\": \"newpassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/change-password",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "change-password"]
+						},
+						"description": "Change user password"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "👥 User Management",
+			"item": [
+				{
+					"name": "Get All Users (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users"]
+						},
+						"description": "Get all users (admin only) - for dashboard"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", "{{userId}}"]
+						},
+						"description": "Get user by ID (admin or own profile)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Veterinarian by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/veterinarian/{{veterinarianId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", "veterinarian", "{{veterinarianId}}"]
+						},
+						"description": "Get veterinarian details for consultation"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Available Veterinarians",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/veterinarians",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", "veterinarians"]
+						},
+						"description": "Get all available veterinarians for consultation"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Veterinarian (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('veterinarianId', response.data.user.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Dr. Test Veterinarian\",\n    \"email\": \"vet@test.com\",\n    \"password\": \"password123\",\n    \"specialization\": \"Poultry Diseases\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users/veterinarian",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", "veterinarian"]
+						},
+						"description": "Create veterinarian account (admin only)"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete User (Admin)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/users/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users", "{{userId}}"]
+						},
+						"description": "Delete user (admin only)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "💊 Prescriptions",
+			"item": [
+				{
+					"name": "Request Prescription (Farmer)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('prescriptionId', response.data.prescription_id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"diagnosis_id\": {{diagnosisId}}\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/prescriptions/request",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "prescriptions", "request"]
+						},
+						"description": "Farmer requests prescription based on diagnosis"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Waiting Prescriptions (Vet)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/prescriptions/waiting/all",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "prescriptions", "waiting", "all"]
+						},
+						"description": "Veterinarian gets all waiting prescription requests"
+					},
+					"response": []
+				},
+				{
+					"name": "Provide Prescription (Vet)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"medicine\": \"Amoxicillin 500mg\",\n    \"usage_instructions\": \"Take 1 tablet twice daily for 7 days\",\n    \"notes\": \"Monitor chicken for improvement. Contact if symptoms persist.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/prescriptions/{{prescriptionId}}/provide",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "prescriptions", "{{prescriptionId}}", "provide"]
+						},
+						"description": "Veterinarian provides prescription details (waiting → approved)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Prescriptions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/prescriptions/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "prescriptions", "{{userId}}"]
+						},
+						"description": "Get prescriptions for specific user"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Prescription Detail",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/prescriptions/detail/{{prescriptionId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "prescriptions", "detail", "{{prescriptionId}}"]
+						},
+						"description": "Get detailed prescription information"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "💬 Consultations",
+			"item": [
+				{
+					"name": "Start Consultation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('consultationId', response.data.consultation_id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"veterinarian_id\": {{veterinarianId}}\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/consultations",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "consultations"]
+						},
+						"description": "Start consultation with available veterinarian"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Consultations",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/consultations/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "consultations", "{{userId}}"]
+						},
+						"description": "Get consultations for user with message count and last message"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Consultation Messages",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/consultations/{{consultationId}}/messages",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "consultations", "{{consultationId}}", "messages"]
+						},
+						"description": "Get all messages in consultation (chat history)"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"message\": \"Hello, I have some questions about my chicken's health. They seem to be showing symptoms of coccidiosis.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/consultations/{{consultationId}}/messages",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "consultations", "{{consultationId}}", "messages"]
+						},
+						"description": "Send message in consultation (WhatsApp-like chat)"
+					},
+					"response": []
+				},
+				{
+					"name": "Close Consultation",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/consultations/{{consultationId}}/close",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "consultations", "{{consultationId}}", "close"]
+						},
+						"description": "Close consultation (open → closed)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "📄 Articles",
+			"item": [
+				{
+					"name": "Get Published Articles (Public)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/articles",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "articles"]
+						},
+						"description": "Get all published articles (public access)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Article by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/articles/{{articleId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "articles", "{{articleId}}"]
+						},
+						"description": "Get specific published article"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Articles (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/articles/admin/all",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "articles", "admin", "all"]
+						},
+						"description": "Get all articles including unpublished (admin only)"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Article (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('articleId', response.data.article_id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Understanding Poultry Diseases\",\n    \"content\": \"This article covers the basics of common poultry diseases and their prevention strategies...\",\n    \"thumbnail_url\": \"https://example.com/thumbnail.jpg\",\n    \"published\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/articles",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "articles"]
+						},
+						"description": "Create new article (admin only)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Article (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Updated: Understanding Poultry Diseases\",\n    \"content\": \"This updated article covers advanced topics in poultry disease management...\",\n    \"published\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/articles/{{articleId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "articles", "{{articleId}}"]
+						},
+						"description": "Update existing article (admin only)"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Article (Admin)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/articles/{{articleId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "articles", "{{articleId}}"]
+						},
+						"description": "Delete article (admin only)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🔬 Diagnoses",
+			"item": [
+				{
+					"name": "Get Diagnosis History",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/diagnoses/history/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "diagnoses", "history", "{{userId}}"]
+						},
+						"description": "Get diagnosis history for user (for prescription requests)"
+					},
+					"response": []
+				},
+				{
+					"name": "Verify Diagnosis (Vet)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/diagnoses/{{diagnosisId}}/verify",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "diagnoses", "{{diagnosisId}}", "verify"]
+						},
+						"description": "Veterinarian verifies diagnosis"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "🖼️ Images",
+			"item": [
+				{
+					"name": "Upload Image",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "image",
+									"type": "file",
+									"src": "/path/to/your/test-image.jpg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/images/upload",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "images", "upload"]
+						},
+						"description": "Upload image for diagnosis"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Images",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/images/user/{{userId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "images", "user", "{{userId}}"]
+						},
+						"description": "Get images uploaded by user"
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "{{baseUrl}}"
+		}
+	]
+}

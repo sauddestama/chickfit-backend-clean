@@ -1,0 +1,15 @@
+node_modules/
+.git/
+.env
+*.log
+.DS_Store
+.vscode/
+test/
+Dockerfile
+docker-compose.yml
+run-migration*.js
+migration-*.js
+test-db-connection.js
+verify-migration.js
+database-migration*.sql
+backup_*.sql

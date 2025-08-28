@@ -1,0 +1,327 @@
+{
+	"info": {
+		"_postman_id": "rating-endpoints-2025",
+		"name": "ChickFit - Rating System Endpoints",
+		"description": "New rating endpoints for consultation feedback system",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "🌟 Rating System",
+			"item": [
+				{
+					"name": "Rate Consultation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    console.log('Rating submitted:', response.data.rating);",
+									"    console.log('New vet average:', response.data.veterinarian_new_average);",
+									"    pm.environment.set('ratingId', response.data.rating_id);",
+									"}"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Make sure consultation is closed first",
+									"if (!pm.environment.get('consultationId')) {",
+									"    console.log('⚠️ Set consultationId in environment first');",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"description": "Farmer token required"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"rating\": 4.5,\n    \"review\": \"Very helpful veterinarian! Quick response and great advice. The diagnosis was accurate and treatment suggestions were practical.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/consultations/{{consultationId}}/rate",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "consultations", "{{consultationId}}", "rate"]
+						},
+						"description": "Rate a closed consultation. Only farmers can rate veterinarians.\n\n**Prerequisites:**\n- Consultation must be closed first\n- User must be the farmer in the consultation\n- Cannot rate same consultation twice\n\n**Body:**\n- rating: 1-5 (required)\n- review: Optional text feedback (max 1000 chars)"
+					},
+					"response": [
+						{
+							"name": "Rate Consultation - Success",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"rating\": 4.5,\n    \"review\": \"Very helpful veterinarian!\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/consultations/1/rate",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "consultations", "1", "rate"]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"message\": \"Rating submitted successfully\",\n    \"data\": {\n        \"rating_id\": 1,\n        \"consultation_id\": 1,\n        \"rating\": 4.5,\n        \"review\": \"Very helpful veterinarian!\",\n        \"veterinarian_new_average\": 4.5\n    }\n}"
+						},
+						{
+							"name": "Rate Consultation - Already Rated",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"rating\": 5.0,\n    \"review\": \"Trying to rate again\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/consultations/1/rate",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "consultations", "1", "rate"]
+								}
+							},
+							"status": "Conflict",
+							"code": 409,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": false,\n    \"message\": \"You have already rated this consultation\"\n}"
+						},
+						{
+							"name": "Rate Consultation - Not Closed",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"rating\": 4.0,\n    \"review\": \"Good consultation\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/consultations/2/rate",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "consultations", "2", "rate"]
+								}
+							},
+							"status": "Bad Request",
+							"code": 400,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": false,\n    \"message\": \"Can only rate closed consultations\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Get Consultation Rating",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    console.log('Rating:', response.data.rating.rating);",
+									"    console.log('Review:', response.data.rating.review);",
+									"    console.log('Date:', response.data.rating.created_at);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"description": "Farmer or Veterinarian token"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/consultations/{{consultationId}}/rating",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "consultations", "{{consultationId}}", "rating"]
+						},
+						"description": "Get rating details for a consultation.\n\n**Access:**\n- Both farmer and veterinarian can view\n- Must be participant in the consultation\n\n**Returns:**\n- Rating value (1-5)\n- Review text\n- Farmer and veterinarian names\n- Creation timestamp"
+					},
+					"response": [
+						{
+							"name": "Get Rating - Success",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/consultations/1/rating",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "consultations", "1", "rating"]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"data\": {\n        \"rating\": {\n            \"id\": 1,\n            \"rating\": 4.5,\n            \"review\": \"Very helpful veterinarian! Quick response and great advice.\",\n            \"created_at\": \"2025-08-09T11:30:00.000Z\",\n            \"farmer_name\": \"John Farmer\",\n            \"veterinarian_name\": \"Dr. Smith\"\n        }\n    }\n}"
+						},
+						{
+							"name": "Get Rating - Not Found",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{authToken}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/consultations/99/rating",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "consultations", "99", "rating"]
+								}
+							},
+							"status": "Not Found",
+							"code": 404,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": false,\n    \"message\": \"Rating not found for this consultation\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Close Consultation (For Testing)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    console.log('✅ Consultation closed - now you can rate it');",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/consultations/{{consultationId}}/close",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "consultations", "{{consultationId}}", "close"]
+						},
+						"description": "Close a consultation to enable rating.\n\n**Note:** This is existing endpoint, added here for testing workflow."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{authToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [""]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [""]
+			}
+		}
+	]
+}
